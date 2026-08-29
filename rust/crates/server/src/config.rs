@@ -3,15 +3,15 @@ use serde::Deserialize;
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct Config {
-    pub server:  ServerConfig,
-    pub storage: StorageConfig,
-    pub auth:    AuthConfig,
+    pub server:      ServerConfig,
+    pub storage:     StorageConfig,
+    pub auth:        AuthConfig,
     #[serde(default)]
     pub compression: CompressionConfig,
     #[serde(default)]
-    pub logging: LoggingConfig,
+    pub logging:     LoggingConfig,
     #[serde(default)]
-    pub encryption: EncryptionConfig,
+    pub encryption:  EncryptionConfig,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -75,10 +75,21 @@ fn default_log_level()        -> String { "info".into() }
 
 impl Config {
     pub fn load(path: &str) -> Result<Self> {
-        let content = std::fs::read_to_string(path)
-            .unwrap_or_else(|_| include_str!("../../../configs/vaults3.yaml").to_string());
-        let cfg: Self = serde_yaml::from_str(&content)
-            .map_err(|e| anyhow::anyhow!("Config parse error: {e}"))?;
-        Ok(cfg)
+        let raw = std::fs::read_to_string(path)
+            .unwrap_or_else(|_| DEFAULT_CONFIG.to_string());
+        serde_yaml::from_str(&raw)
+            .map_err(|e| anyhow::anyhow!("Config error: {e}"))
     }
 }
+
+const DEFAULT_CONFIG: &str = r#"
+server:
+  address: "0.0.0.0"
+  port: 9000
+storage:
+  data_dir: "./data"
+  metadata_dir: "./metadata"
+auth:
+  admin_access_key: "vaults3-admin"
+  admin_secret_key: "vaults3-secret-change-me"
+"#;
