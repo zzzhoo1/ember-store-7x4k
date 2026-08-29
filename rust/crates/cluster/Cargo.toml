@@ -1,0 +1,15 @@
+[package]
+name    = "vaults3-cluster"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+tokio     = { workspace = true }
+anyhow    = { workspace = true }
+thiserror = { workspace = true }
+tracing   = { workspace = true }
+serde     = { workspace = true }
+serde_json = { workspace = true }
+xxhash-rust = { workspace = true }
+# Raft: openraft is the idiomatic Rust choice
+openraft  = { version = "0.9", features = ["tokio-runtime"] }

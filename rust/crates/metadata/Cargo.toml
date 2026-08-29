@@ -1,0 +1,13 @@
+[package]
+name    = "vaults3-metadata"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+anyhow    = { workspace = true }
+thiserror = { workspace = true }
+tracing   = { workspace = true }
+serde     = { workspace = true }
+serde_json = { workspace = true }
+redb      = { workspace = true }
+chrono    = { workspace = true }

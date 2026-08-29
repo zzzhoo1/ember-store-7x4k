@@ -1,0 +1,7 @@
+pub mod bucket;
+pub mod object;
+pub mod multipart;
+pub mod presign;
+pub mod error;
+pub mod xml;
+pub mod sigv4;
