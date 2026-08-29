@@ -1,39 +1,22 @@
 [workspace]
 members = [
     "crates/server",
+    "crates/s3api",
     "crates/storage",
     "crates/metadata",
     "crates/auth",
-    "crates/s3api",
     "crates/cluster",
     "crates/cli",
 ]
 resolver = "2"
 
 [workspace.dependencies]
-tokio       = { version = "1", features = ["full"] }
-axum        = { version = "0.7" }
-serde       = { version = "1", features = ["derive"] }
-serde_json  = "1"
-toml        = "0.8"
-config      = "0.14"
-anyhow      = "1"
-thiserror   = "1"
-tracing     = "1"
-tracing-subscriber = { version = "0.3", features = ["env-filter"] }
-uuid        = { version = "1", features = ["v4"] }
-chrono      = { version = "0.4", features = ["serde"] }
-bytes       = "1"
-futures     = "0.3"
-tower       = "0.4"
-tower-http  = { version = "0.5", features = ["cors", "trace", "compression-full"] }
-prometheus  = "0.13"
-hmac        = "0.12"
-sha2        = "0.10"
-hex         = "0.4"
-base64      = "0.22"
-aes-gcm     = "0.10"
-redb        = "2"
-zstd        = "0.13"
-xxhash-rust = { version = "0.8", features = ["xxh64"] }
-clap        = { version = "4", features = ["derive"] }
+anyhow    = "1"
+axum      = { version = "0.7", features = ["macros"] }
+tokio     = { version = "1",   features = ["full"] }
+serde     = { version = "1",   features = ["derive"] }
+serde_json = "1"
+chrono    = { version = "0.4", features = ["serde"] }
+uuid      = { version = "1",   features = ["v4"] }
+tracing   = "0.1"
+bytes     = "1"
