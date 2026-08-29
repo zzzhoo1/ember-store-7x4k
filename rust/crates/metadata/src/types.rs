@@ -42,12 +42,12 @@ pub struct MultipartPart {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LifecycleRule {
-    pub id:                  String,
-    pub prefix:              String,
-    pub expiration_days:     Option<u32>,
-    pub abort_incomplete_days: Option<u32>,
+    pub id:                     String,
+    pub prefix:                 String,
+    pub expiration_days:        Option<u32>,
+    pub abort_incomplete_days:  Option<u32>,
     pub noncurrent_expiry_days: Option<u32>,
-    pub enabled:             bool,
+    pub enabled:                bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -59,4 +59,21 @@ pub struct VersionRecord {
     pub size:             u64,
     pub etag:             String,
     pub last_modified:    DateTime<Utc>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct IamUser {
+    pub name:       String,
+    pub access_key: String,
+    pub secret_key: String,
+    pub policies:   Vec<String>,
+    pub active:     bool,
+    pub created_at: DateTime<Utc>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct IamPolicy {
+    pub name:       String,
+    pub document:   String,    // raw JSON policy document
+    pub created_at: DateTime<Utc>,
 }

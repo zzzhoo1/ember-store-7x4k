@@ -1,21 +1,26 @@
-//! Dashboard JWT authentication (24h tokens)
 use anyhow::Result;
-use jsonwebtoken::{encode, decode, Header, Validation, EncodingKey, DecodingKey};
+use jsonwebtoken::{decode, encode, DecodingKey, EncodingKey, Header, Validation};
 use serde::{Deserialize, Serialize};
 use chrono::Utc;
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct Claims {
-    pub sub: String,
-    pub exp: i64,
+    pub sub:  String,
+    pub exp:  i64,
+    pub role: String,  // "admin" | "user"
 }
 
-pub fn generate(secret: &str, username: &str) -> Result<String> {
+pub fn generate(secret: &str, username: &str, role: &str) -> Result<String> {
     let claims = Claims {
-        sub: username.to_string(),
-        exp: Utc::now().timestamp() + 86400,
+        sub:  username.to_string(),
+        exp:  Utc::now().timestamp() + 86400,
+        role: role.to_string(),
     };
-    Ok(encode(&Header::default(), &claims, &EncodingKey::from_secret(secret.as_bytes()))?)
+    Ok(encode(
+        &Header::default(),
+        &claims,
+        &EncodingKey::from_secret(secret.as_bytes()),
+    )?)
 }
 
 pub fn verify(secret: &str, token: &str) -> Result<Claims> {
