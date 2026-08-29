@@ -1,6 +1,8 @@
 pub mod bucket;
 pub mod object;
 pub mod multipart;
+pub mod versioning;
+pub mod lifecycle;
 pub mod presign;
 pub mod error;
 pub mod xml;

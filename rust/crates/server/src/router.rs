@@ -20,6 +20,13 @@ pub async fn build(cfg: Config) -> Result<Router> {
     let storage  = Arc::new(StorageEngine::new(&cfg.storage.data_dir));
     let metadata = Arc::new(MetadataStore::open(&cfg.storage.metadata_dir)?);
 
+    // Spawn lifecycle background worker
+    tokio::spawn(vaults3_s3api::lifecycle::run_lifecycle_worker(
+        Arc::clone(&metadata),
+        Arc::clone(&storage),
+        3600,
+    ));
+
     let state = S3State {
         storage,
         metadata,
@@ -28,26 +35,27 @@ pub async fn build(cfg: Config) -> Result<Router> {
     };
 
     let app = Router::new()
-        // ── Health ──────────────────────────────────────────────────────────
-        .route("/health", get(crate::health::liveness))
-        .route("/ready",  get(crate::health::readiness))
+        // ── Health / Metrics ─────────────────────────────────────────────────
+        .route("/health",  get(crate::health::liveness))
+        .route("/ready",   get(crate::health::readiness))
         .route("/metrics", get(metrics_handler))
-        // ── S3 API — bucket level ────────────────────────────────────────────
-        .route("/",         get(vaults3_s3api::bucket::list_buckets))
-        .route("/:bucket",  put(vaults3_s3api::bucket::create_bucket))
-        .route("/:bucket",  delete(vaults3_s3api::bucket::delete_bucket))
-        .route("/:bucket",  head(vaults3_s3api::bucket::head_bucket))
-        .route("/:bucket",  get(vaults3_s3api::object::list_objects_v2))
-        // ── S3 API — object level ────────────────────────────────────────────
+        // ── Bucket level ─────────────────────────────────────────────────────
+        .route("/",        get(vaults3_s3api::bucket::list_buckets))
+        .route("/:bucket", put(vaults3_s3api::bucket::create_bucket))
+        .route("/:bucket", delete(vaults3_s3api::bucket::delete_bucket))
+        .route("/:bucket", head(vaults3_s3api::bucket::head_bucket))
+        .route("/:bucket", get(vaults3_s3api::object::list_objects_v2))
+        // ── Versioning ───────────────────────────────────────────────────────
+        // (query-param routing handled inside handler via Query extractor)
+        // ── Object level ─────────────────────────────────────────────────────
         .route("/:bucket/:key", put(vaults3_s3api::object::put_object))
         .route("/:bucket/:key", get(vaults3_s3api::object::get_object))
         .route("/:bucket/:key", delete(vaults3_s3api::object::delete_object))
         .route("/:bucket/:key", head(vaults3_s3api::object::head_object))
-        // ── Multipart ────────────────────────────────────────────────────────
         .route("/:bucket/:key", post(vaults3_s3api::multipart::initiate_or_complete))
-        // ── Shared state ────────────────────────────────────────────────────
+        // ── Shared state ─────────────────────────────────────────────────────
         .with_state(state)
-        // ── Middleware stack (inner → outer) ─────────────────────────────────
+        // ── Middleware ───────────────────────────────────────────────────────
         .layer(middleware::from_fn(mw::sigv4_auth))
         .layer(middleware::from_fn(mw::security_headers))
         .layer(middleware::from_fn(mw::request_id))
@@ -60,8 +68,7 @@ pub async fn build(cfg: Config) -> Result<Router> {
 
 async fn metrics_handler() -> String {
     use prometheus::{Encoder, TextEncoder};
-    let encoder = TextEncoder::new();
-    let mut buf  = Vec::new();
-    encoder.encode(&prometheus::gather(), &mut buf).unwrap_or_default();
+    let mut buf = Vec::new();
+    TextEncoder::new().encode(&prometheus::gather(), &mut buf).unwrap_or_default();
     String::from_utf8(buf).unwrap_or_default()
 }
