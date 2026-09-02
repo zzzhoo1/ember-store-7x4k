@@ -1,0 +1,9 @@
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,sans-serif;background:#0f1117;color:#e2e8f0;min-height:100vh}
+:root{
+  --accent:#10b981;
+  --danger:#ef4444;
+  --warn:#f59e0b;
+  --surface:#1a1d27;
+  --border:#2d3148;
+}
