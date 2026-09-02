@@ -1,0 +1,16 @@
+[package]
+name    = "vaults3-auth"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+anyhow    = { workspace = true }
+thiserror = { workspace = true }
+tracing   = { workspace = true }
+serde     = { workspace = true }
+hmac      = { workspace = true }
+sha2      = { workspace = true }
+hex       = { workspace = true }
+base64    = { workspace = true }
+chrono    = { workspace = true }
+jsonwebtoken = "9"

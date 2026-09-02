@@ -1,0 +1,26 @@
+[workspace]
+members = [
+    "crates/server",
+    "crates/storage",
+    "crates/auth",
+    "crates/iam",
+    "crates/ratelimit",
+    "crates/cluster",
+    "crates/erasure",
+    "crates/dashboard",
+    "crates/fuse",
+    "crates/ldap",
+    "crates/replication",
+    "crates/tiering",
+]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+lto        = "thin"
+codegen-units = 1
+strip      = true
+
+[profile.dev]
+opt-level = 0
+debug     = true
